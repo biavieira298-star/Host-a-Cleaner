@@ -130,6 +130,10 @@ test('landing and subscription cards show the requested prices and limits', () =
     assert.match(app, /landing_unlimited_cleaners: "Unlimited team"/);
     assert.match(app, /landing_free_description: "Para começar com uma casa e testar o básico\."/);
     assert.match(app, /landing_free_description: "To get started with one property and test the basics\."/);
+    assert.match(app, /landing_hero_title: "A gestão que o hóspede não vê\. <strong class=\\"landing-hero-highlight\\">Não é um sistema de reservas nem de comunicação com hóspedes, é a ferramenta simples para coordenar equipas de limpeza, horas e finanças entre check-outs e check-ins<\/strong>"/);
+    assert.match(app, /landing_hero_title: "The work guests never see\. <strong class=\\"landing-hero-highlight\\">It’s not a booking or guest messaging system, it’s the simple tool for coordinating cleaning teams, hours, and finances between check-outs and check-ins<\/strong>"/);
+    assert.match(html, /images\/icon-512\.png/);
+    assert.doesNotMatch(html, /<a\s+class="landing-brand"[^>]*>\s*<img[^>]*alt="Host a Cleaner"[^>]*>\s*<span[^>]*>Host a Cleaner<\/span>/s);
 });
 
 test('cancellation note appears in both pricing sections with PT and EN translations', () => {
