@@ -11,11 +11,11 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; 
 .landing-nav { min-height: 76px; display: flex; align-items: center; gap: 2rem; }
 .landing-brand { display: inline-flex; align-items: center; gap: 0.65rem; flex-shrink: 0; color: #0f172a; font-size: 0.95rem; font-weight: 800; text-decoration: none; }
 .landing-brand-mark, .landing-preview-logo { display: block; background: transparent; object-fit: contain; }
-.landing-brand-mark { width: 36px; height: 36px; border-radius: 10px; }
+.landing-brand-mark { width: clamp(150px, 17vw, 210px); height: auto; border-radius: 0; }
 .landing-preview-logo { width: 24px; height: 24px; border-radius: 6px; }
-.app-brand-icon, .mobile-brand-icon { display: block; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.25); object-fit: contain; }
-.mobile-brand-icon { border-radius: 10px; }
-.app-brand-icon { border-radius: 12px; }
+.app-brand-icon, .mobile-brand-icon { display: block; background: transparent; object-fit: contain; }
+.mobile-brand-icon { width: 30px; height: 30px; }
+.app-brand-icon { width: 36px; height: 36px; }
 .landing-nav-links { display: flex; justify-content: center; gap: 2rem; flex: 1; }
 .landing-nav-links a { color: #475569; font-size: 0.83rem; font-weight: 600; text-decoration: none; }
 .landing-nav-links a:hover, .landing-footer a:hover { color: #0f766e; }
@@ -30,7 +30,8 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; 
 .landing-hero { padding: 6rem 0 6.5rem; background: #f8fafc; }
 .landing-hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 5rem; align-items: center; }
 .landing-eyebrow { margin: 0 0 1rem; color: #0f766e; font-size: 0.71rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
-.landing-hero h1 { max-width: 700px; margin: 0; color: #0f172a; font-size: clamp(2.2rem, 4vw, 3.55rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.12; }
+.landing-hero h1 { max-width: 720px; margin: 0; color: #0f172a; font-size: clamp(2.2rem, 4vw, 3.55rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1.12; }
+.landing-hero h1 .landing-hero-highlight { font-weight: 700; }
 .landing-hero-description { max-width: 570px; margin: 1.5rem 0 1.8rem; color: #475569; font-size: 1rem; line-height: 1.75; }
 .landing-hero-button { min-height: 50px; padding-inline: 1.4rem; }
 .landing-hero-note { margin: 0.8rem 0 0; color: #64748b; font-size: 0.75rem; }
