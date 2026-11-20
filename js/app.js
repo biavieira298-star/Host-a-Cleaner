@@ -117,7 +117,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                 landing_login: "Entrar",
                 landing_start: "Começar Grátis",
                 landing_eyebrow: "Gestão de limpezas para alojamento local",
-                landing_hero_title: "Feito para a parte do trabalho que o hóspede não vê. Não serve para gerir reservas nem falar com hóspedes — serve para organizar quem limpa, as horas feitas e as contas entre entradas e saídas.",
+                landing_hero_title: "A gestão que o hóspede não vê. <strong class=\"landing-hero-highlight\">Não é um sistema de reservas nem de comunicação com hóspedes, é a ferramenta simples para coordenar equipas de limpeza, horas e finanças entre check-outs e check-ins</strong>",
                 landing_hero_description: "Continua a gerir as reservas no Airbnb, Booking, Lodgify ou onde já fazes isso. Liga o calendário por iCal e usa esta ferramenta apenas para a equipa e o controlo interno.",
                 landing_hero_cta: "Criar conta gratuita",
                 landing_no_card: "Sem cartão de crédito necessário para testar.",
@@ -553,7 +553,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                 landing_login: "Log in",
                 landing_start: "Get started free",
                 landing_eyebrow: "Cleaning management for rental properties",
-                landing_hero_title: "Built for the side of the work guests never see. It doesn't handle bookings or guest messages — it helps you organize who cleans, hours worked, and costs between check-outs and check-ins.",
+                landing_hero_title: "The work guests never see. <strong class=\"landing-hero-highlight\">It’s not a booking or guest messaging system, it’s the simple tool for coordinating cleaning teams, hours, and finances between check-outs and check-ins</strong>",
                 landing_hero_description: "Keep managing bookings on Airbnb, Booking, Lodgify, or wherever you already do. Sync your calendar via iCal and use this tool only for the team and internal tracking.",
                 landing_hero_cta: "Create a free account",
                 landing_no_card: "No credit card needed to try it.",
@@ -1013,7 +1013,12 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if (i18n[lang] && i18n[lang][key]) {
-                    el.innerText = i18n[lang][key];
+                    const value = i18n[lang][key];
+                    if (/<\s*[a-zA-Z]/.test(value)) {
+                        el.innerHTML = value;
+                    } else {
+                        el.innerText = value;
+                    }
                 }
             });
             document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
