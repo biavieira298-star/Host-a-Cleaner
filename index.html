@@ -11,8 +11,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Host a Cleaner">
-    <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
-    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="images/logo-header.png">
+    <link rel="apple-touch-icon" href="images/logo-header.png">
     <style>
         html, body { min-height: 100%; background: #f8fafc; }
         body { margin: 0; background-color: #f8fafc; }
@@ -65,7 +65,7 @@
     <div id="toast-container" class="toast-container" aria-live="polite" aria-relevant="additions"></div>
 
     <div id="app-loading-screen" role="status" aria-label="A carregar Host a Cleaner">
-        <img src="images/icon-192.png" alt="">
+        <img src="images/logo-header.png" alt="">
     </div>
 
     <div id="set-password-container" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-slate-900/70 p-4">
@@ -83,7 +83,7 @@
         <header class="landing-header">
             <div class="landing-container landing-nav">
                 <a class="landing-brand" href="#inicio" aria-label="Host a Cleaner">
-                    <img class="landing-brand-mark" src="images/icon-512.png" alt="Host a Cleaner" aria-label="Host a Cleaner">
+                    <img class="landing-brand-mark" src="images/logo-header.png" alt="Host a Cleaner">
                 </a>
                 <nav class="landing-nav-links" aria-label="Navegação principal" data-i18n-aria-label="landing_navigation">
                     <a href="#como-funciona" data-i18n="landing_how_nav">Como funciona</a>
@@ -102,7 +102,7 @@
                 <div class="landing-container landing-hero-grid">
                     <div class="landing-hero-copy">
                         <p class="landing-eyebrow" data-i18n="landing_eyebrow">Gestão de limpezas para alojamento local</p>
-                        <h1 data-i18n="landing_hero_title"><span class="landing-hero-light">A gestão que o hóspede não vê.</span> <strong class="landing-hero-highlight">Não é um sistema de reservas nem de comunicação com hóspedes, é a ferramenta simples para coordenar equipas de limpeza, horas e finanças entre check-outs e check-ins</strong></h1>
+                        <h1 data-i18n="landing_hero_title">A gestão que o hóspede não vê. Não é um sistema de reservas nem de comunicação com hóspedes, <strong class="landing-hero-highlight">é a ferramenta simples para coordenar equipas de limpeza, horas e finanças entre check-outs e check-ins</strong></h1>
                         <p class="landing-hero-description" data-i18n="landing_hero_description">Continua a gerir as reservas no Airbnb, Booking, Lodgify ou onde já fazes isso. Liga o calendário por iCal e usa esta ferramenta apenas para a equipa e o controlo interno.</p>
                         <button type="button" class="landing-button landing-button-primary landing-hero-button" onclick="openLandingAuth('signup')" data-i18n="landing_hero_cta">Criar conta gratuita</button>
                         <p class="landing-hero-note" data-i18n="landing_no_card">Sem cartão de crédito necessário para testar.</p>
@@ -110,7 +110,7 @@
                     <div class="landing-preview-wrap">
                         <div class="landing-preview">
                             <div class="landing-preview-top">
-                                <img class="landing-preview-logo" src="images/icon-192.png" alt="" aria-hidden="true">
+                                <img class="landing-preview-logo" src="images/logo-header.png" alt="" aria-hidden="true">
                                 <span>Host a Cleaner</span>
                                 <span class="landing-preview-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                             </div>
@@ -256,7 +256,7 @@
         <div class="max-w-md w-full bg-white/95 backdrop-blur-md p-8 rounded-3xl shadow-sm space-y-6 border border-white/25">
             <button type="button" onclick="showLandingScreen()" class="text-xs font-semibold text-slate-500 hover:text-teal-700" data-i18n="landing_back">Voltar à página inicial</button>
             <div class="text-center space-y-2">
-                <img class="mx-auto h-14 w-14 object-contain" src="images/icon-192.png" alt="Host a Cleaner" aria-label="Host a Cleaner">
+                <img class="mx-auto h-14 w-14 object-contain" src="images/logo-header.png" alt="Host a Cleaner" aria-label="Host a Cleaner">
                 <h2 id="auth-title" class="text-xl font-bold text-slate-900">Host a Cleaner</h2>
                 <p id="auth-subtitle" data-i18n="login_subtitle" class="text-xs text-slate-500 font-medium">Gestão de alojamentos e equipas de limpeza.</p>
             </div>
@@ -303,7 +303,7 @@
     <div id="team-invite-signup" class="min-h-screen hidden flex items-center justify-center p-4 bg-slate-50">
         <form onsubmit="runFormAction(event, () => handleTeamInviteSignup(event))" class="w-full max-w-md space-y-5 rounded-3xl border border-white/25 bg-white/95 p-8 shadow-sm">
             <div class="text-center space-y-2">
-                <img class="mx-auto h-14 w-14 object-contain" src="images/icon-192.png" alt="Host a Cleaner" aria-label="Host a Cleaner">
+                <img class="mx-auto h-14 w-14 object-contain" src="images/logo-header.png" alt="Host a Cleaner" aria-label="Host a Cleaner">
                 <h1 data-i18n="invite_signup_title" class="text-xl font-bold text-slate-900">Ativar acesso à equipa</h1>
                 <p data-i18n="invite_signup_subtitle" class="text-xs text-slate-500">Defina o email e a palavra-passe para aceder à sua conta.</p>
             </div>
@@ -328,19 +328,19 @@
     <div id="app-layout" class="min-h-screen flex flex-col md:flex-row relative hidden">
 
         <!-- BARRA FIXA SUPERIOR NO TELEMÓVEL -->
-        <header class="fixed top-0 left-0 right-0 h-16 bg-slate-900 text-white flex items-center justify-between px-4 z-40 md:hidden shadow-md">
+        <header class="fixed top-0 left-0 right-0 h-16 bg-[#F6F8F5] text-[#1F2A22] border-b border-[#E2E8DF] flex items-center justify-between px-4 z-40 md:hidden shadow-sm">
             <div class="flex items-center gap-2">
-                <button type="button" onclick="toggleMobileDrawer()" class="p-2 text-slate-300 hover:text-white font-bold text-lg focus:outline-none" aria-label="Abrir menu">
+                <button type="button" onclick="toggleMobileDrawer()" class="p-2 text-[#1F2A22] hover:text-[#2E4A18] font-bold text-lg focus:outline-none" aria-label="Abrir menu">
                     ☰
                 </button>
             </div>
             <div class="flex items-center gap-2.5">
-                <select id="lang-select-mobile" onchange="changeLanguage(this.value)" class="bg-slate-800 text-slate-200 text-xs font-bold px-2 py-1 rounded-lg border border-slate-700">
+                <select id="lang-select-mobile" onchange="changeLanguage(this.value)" class="bg-white text-[#1F2A22] text-xs font-bold px-2 py-1 rounded-lg border border-[#E2E8DF]">
                     <option value="pt">PT</option>
                     <option value="en">EN</option>
                 </select>
                 <div class="flex items-center gap-2">
-                    <img class="mobile-brand-icon" src="images/icon-192.png" alt="Host a Cleaner">
+                    <img class="mobile-brand-icon" src="images/logo-header.png" alt="Host a Cleaner">
                 </div>
             </div>
         </header>
@@ -358,7 +358,7 @@
             <div class="space-y-8 overflow-y-auto">
                 <div class="flex items-center justify-between md:justify-start gap-3">
                     <div class="flex items-center gap-3">
-                        <img class="app-brand-icon" src="images/icon-192.png" alt="Host a Cleaner">
+                        <img class="app-brand-icon" src="images/logo-header.png" alt="Host a Cleaner">
                         <div class="sidebar-text transition-opacity">
                             <span class="text-[10px] px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 font-semibold border border-teal-500/30" id="sidebar-role-subtitle">Admin Hub</span>
                         </div>
@@ -1328,7 +1328,17 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer onload="pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
-    <script src="https://cdn.tailwindcss.com" defer></script>
+    <script>
+        function applyBrandPalette() {
+            const green = {
+                50: '#f6f9f4', 100: '#ebf3e6', 200: '#d6e8cc', 300: '#b8d7a7',
+                400: '#8cbf6d', 500: '#3e7e14', 600: '#3e7e14', 700: '#2e5e10',
+                800: '#2e4a18', 900: '#243b17', 950: '#172812'
+            };
+            tailwind.config = { theme: { extend: { colors: { teal: green, emerald: green } } } };
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com" defer onload="applyBrandPalette()"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>
     <script src="js/equipas.js" defer></script>
