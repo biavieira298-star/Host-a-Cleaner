@@ -295,6 +295,7 @@ test('forced financial routes and aliases return to the agenda without rendering
     assert.equal(calls.includes('reports'), false);
     assert.equal(calls.includes('chart'), false);
     assert.equal(elements.get('view-sub-agenda').classList.contains('hidden'), false);
+    assert.equal(elements.get('btn-sub-agenda').classList.contains('sidebar-active'), true);
 });
 
 test('admin roles and subscriptions can open finance routes despite the legacy flag', async () => {
@@ -334,6 +335,8 @@ test('admin roles and subscriptions can open finance routes despite the legacy f
         assert.ok(['reports', 'chart', 'entries', 'history', 'documents'].every(call => calls.includes(call)));
         assert.equal(calls.some(call => Array.isArray(call) && call[0] === 'toast'), false);
         assert.equal(elements.get('view-sub-hosting-reports').classList.contains('hidden'), false);
+        assert.equal(elements.get('btn-sub-hosting-reports').classList.contains('sidebar-active'), true);
+        assert.equal(elements.get('btn-sub-reports').classList.contains('sidebar-active'), false);
     }
 });
 
