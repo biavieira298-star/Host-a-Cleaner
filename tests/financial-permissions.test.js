@@ -28,6 +28,31 @@ function makeClassList(initial = []) {
     };
 }
 
+test('desktop sidebar toggle collapses and restores the menu and labels', () => {
+    const sidebar = { classList: makeClassList(['md:w-72']) };
+    const button = {};
+    const texts = [{ classList: makeClassList() }, { classList: makeClassList() }];
+    const context = {
+        isDesktopSidebarCollapsed: false,
+        document: {
+            getElementById: id => id === 'sidebar-menu' ? sidebar : button,
+            querySelectorAll: () => texts
+        }
+    };
+    vm.createContext(context);
+    vm.runInContext(extract('function toggleDesktopSidebar()', 'function closeMenuAfterAction()'), context);
+    context.toggleDesktopSidebar();
+    assert.equal(sidebar.classList.contains('md:w-20'), true);
+    assert.equal(sidebar.classList.contains('md:w-72'), false);
+    assert.equal(button.innerText, '▶');
+    assert.ok(texts.every(text => text.classList.contains('hidden')));
+    context.toggleDesktopSidebar();
+    assert.equal(sidebar.classList.contains('md:w-72'), true);
+    assert.equal(sidebar.classList.contains('md:w-20'), false);
+    assert.equal(button.innerText, '◀');
+    assert.ok(texts.every(text => !text.classList.contains('hidden')));
+});
+
 function roleContext(profile, member = null, profileError = null, metadata = {}) {
     const calls = [];
     const logs = [];
