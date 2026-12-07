@@ -117,7 +117,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                 landing_login: "Entrar",
                 landing_start: "Começar Grátis",
                 landing_eyebrow: "Gestão de limpezas para alojamento local",
-                landing_hero_title: "A gestão que o hóspede não vê. <strong class=\"landing-hero-highlight\">Não é um sistema de reservas nem de comunicação com hóspedes, é a ferramenta simples para coordenar equipas de limpeza, horas e finanças entre check-outs e check-ins</strong>",
+                landing_hero_title: "A gestão que o hóspede não vê. Não é um sistema de reservas nem de comunicação com hóspedes, <strong class=\"landing-hero-highlight\">é a ferramenta simples para coordenar equipas de limpeza, horas e finanças entre check-outs e check-ins</strong>",
                 landing_hero_description: "Continua a gerir as reservas no Airbnb, Booking, Lodgify ou onde já fazes isso. Liga o calendário por iCal e usa esta ferramenta apenas para a equipa e o controlo interno.",
                 landing_hero_cta: "Criar conta gratuita",
                 landing_no_card: "Sem cartão de crédito necessário para testar.",
@@ -553,7 +553,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                 landing_login: "Log in",
                 landing_start: "Get started free",
                 landing_eyebrow: "Cleaning management for rental properties",
-                landing_hero_title: "The work guests never see. <strong class=\"landing-hero-highlight\">It’s not a booking or guest messaging system, it’s the simple tool for coordinating cleaning teams, hours, and finances between check-outs and check-ins</strong>",
+                landing_hero_title: "The work guests never see. It’s not a booking or guest messaging system, <strong class=\"landing-hero-highlight\">it’s the simple tool for coordinating cleaning teams, hours, and finances between check-outs and check-ins</strong>",
                 landing_hero_description: "Keep managing bookings on Airbnb, Booking, Lodgify, or wherever you already do. Sync your calendar via iCal and use this tool only for the team and internal tracking.",
                 landing_hero_cta: "Create a free account",
                 landing_no_card: "No credit card needed to try it.",
@@ -2201,9 +2201,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                     const isActive = t === subtabId && !(userRole === 'cleaner' && t === 'sub-team-management');
                     btn.classList.toggle('font-bold', isActive);
                     btn.classList.toggle('font-semibold', !isActive);
-                    btn.classList.toggle('bg-teal-600', isActive);
-                    btn.classList.toggle('text-white', isActive);
-                    btn.classList.toggle('shadow-sm', isActive);
+                    btn.classList.toggle('sidebar-active', isActive);
                     btn.classList.toggle('text-slate-300', !isActive);
                 }
             });
@@ -2221,7 +2219,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                 const directoryStateClass = userRole !== 'cleaner'
                     ? 'hidden text-slate-300'
                     : subtabId === 'sub-team-management'
-                        ? 'bg-teal-600 text-white shadow-sm'
+                        ? 'sidebar-active'
                         : 'text-slate-300 hover:bg-slate-800 hover:text-white';
                 teamDirectoryButton.className = `cleaner-only ${directoryStateClass} w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap`;
             }
@@ -5218,7 +5216,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <div class="rounded-2xl bg-teal-600 px-3 py-2 text-left text-white">
-                                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-teal-100">${currentLang === 'en' ? 'Hours' : 'Horas'}</p>
+                                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-white">${currentLang === 'en' ? 'Hours' : 'Horas'}</p>
                                 <p class="text-lg font-black">${formatEmployeeHoursHours(member.totalHours)}</p>
                             </div>
                             <div class="rounded-2xl border border-slate-200 bg-white px-3 py-2 text-left">
@@ -5341,7 +5339,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                         <h3 class="mt-1 text-lg font-extrabold text-slate-900">${monthLabel}</h3>
                     </div>
                     <div class="rounded-2xl bg-teal-600 px-4 py-3 text-left text-white shadow-md xl:text-right">
-                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-teal-100">${currentLang === 'en' ? 'Team total' : 'Total da equipa'}</p>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-white">${currentLang === 'en' ? 'Team total' : 'Total da equipa'}</p>
                         <p class="mt-1 text-2xl font-black">${formatEmployeeHoursHours(totalTeamHours)}</p>
                     </div>
                 </div>
@@ -5648,7 +5646,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                         datasets: [
                             { label: 'Airbnb', data: totals.airbnb, backgroundColor: '#f87171', stack: 'income' },
                             { label: 'Booking.com', data: totals.booking, backgroundColor: '#60a5fa', stack: 'income' },
-                            { label: currentLang === 'pt' ? 'Outros ganhos' : 'Other income', data: totals.otherIncome, backgroundColor: '#0f766e', stack: 'income' },
+                            { label: currentLang === 'pt' ? 'Outros ganhos' : 'Other income', data: totals.otherIncome, backgroundColor: '#3e7e14', stack: 'income' },
                             { label: currentLang === 'pt' ? 'Despesas' : 'Expenses', data: totals.expenses, backgroundColor: '#fbbf24', stack: 'expenses' }
                         ]
                     },
