@@ -1,4 +1,4 @@
-const CACHE_NAME = 'host-a-cleaner-v45';
+const CACHE_NAME = 'host-a-cleaner-v46';
 const APP_SHELL = [
     './index.html',
     './status-success.html',
