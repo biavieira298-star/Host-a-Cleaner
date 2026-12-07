@@ -16,7 +16,7 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; 
 .landing-preview-logo { width: 24px; height: 24px; border-radius: 6px; }
 .app-brand-icon, .mobile-brand-icon { display: block; background: transparent; object-fit: contain; }
 .mobile-brand-icon { width: 30px; height: 30px; }
-.app-brand-icon { width: auto; height: auto; max-width: 100%; max-height: 36px; mix-blend-mode: multiply; }
+.app-brand-icon { width: auto; height: auto; max-width: 100%; max-height: 64px; mix-blend-mode: multiply; }
 .landing-nav-links { display: flex; justify-content: center; gap: 2rem; flex: 1; }
 .landing-nav-links a { color: #475569; font-size: 0.83rem; font-weight: 600; text-decoration: none; }
 .landing-nav-links a:hover, .landing-footer a:hover { color: #2e4a18; }
@@ -135,6 +135,7 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; 
 @media (min-width: 768px) {
     #app-layout #sidebar-menu #sidebar-toggle-btn { display: flex !important; }
     #app-layout #sidebar-menu[class~="md:w-20"] { padding-inline: 0.75rem; }
+    #app-layout #sidebar-menu[class~="md:w-20"] .app-brand-icon { max-height: 36px; }
     #app-layout #sidebar-menu[class~="md:w-20"] #settings-menu-items {
         margin-left: 0;
         padding-left: 0;
