@@ -354,18 +354,16 @@
             <button type="button" onclick="toggleDesktopSidebar()" id="sidebar-toggle-btn" class="hidden md:flex absolute right-0 top-1 w-7 h-7 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-full items-center justify-center text-xs shadow-md border-2 border-slate-900 transition z-40" title="Expandir/Recolher Menu">
                 ◀
             </button>
+            <button type="button" onclick="toggleMobileDrawer()" aria-label="Fechar" data-i18n-aria-label="btn_close" class="absolute right-0 top-1 md:hidden text-slate-400 hover:text-white font-bold text-lg p-1">✕</button>
+
+            <div class="sidebar-brand">
+                <img class="app-brand-icon" src="images/logo-header.png" alt="Host a Cleaner">
+                <div class="sidebar-text transition-opacity">
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 font-semibold border border-teal-500/30" id="sidebar-role-subtitle">Admin Hub</span>
+                </div>
+            </div>
 
             <div class="sidebar-content space-y-8 overflow-y-auto">
-                <div class="flex items-center justify-between md:justify-start gap-3">
-                    <div class="flex items-center gap-3">
-                        <img class="app-brand-icon" src="images/logo-header.png" alt="Host a Cleaner">
-                        <div class="sidebar-text transition-opacity">
-                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 font-semibold border border-teal-500/30" id="sidebar-role-subtitle">Admin Hub</span>
-                        </div>
-                    </div>
-                    <button type="button" onclick="toggleMobileDrawer()" class="md:hidden text-slate-400 hover:text-white font-bold text-lg p-1">✕</button>
-                </div>
-
                 <nav class="space-y-6">
                     <div class="space-y-2">
                         <div data-i18n="nav_cat_calendar" class="sidebar-text text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-2 whitespace-nowrap">Agenda</div>
