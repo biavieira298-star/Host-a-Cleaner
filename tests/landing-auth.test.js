@@ -6,6 +6,7 @@ const vm = require('node:vm');
 
 const app = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 
 function extract(start, end) {
     const first = app.indexOf(start);
@@ -130,10 +131,94 @@ test('landing and subscription cards show the requested prices and limits', () =
     assert.match(app, /landing_unlimited_cleaners: "Unlimited team"/);
     assert.match(app, /landing_free_description: "Para começar com uma casa e testar o básico\."/);
     assert.match(app, /landing_free_description: "To get started with one property and test the basics\."/);
-    assert.match(app, /landing_hero_title: "A gestão que o hóspede não vê\. <strong class=\\"landing-hero-highlight\\">Não é um sistema de reservas nem de comunicação com hóspedes, é a ferramenta simples para coordenar equipas de limpeza, horas e finanças entre check-outs e check-ins<\/strong>"/);
-    assert.match(app, /landing_hero_title: "The work guests never see\. <strong class=\\"landing-hero-highlight\\">It’s not a booking or guest messaging system, it’s the simple tool for coordinating cleaning teams, hours, and finances between check-outs and check-ins<\/strong>"/);
-    assert.match(html, /images\/icon-512\.png/);
-    assert.doesNotMatch(html, /<a\s+class="landing-brand"[^>]*>\s*<img[^>]*alt="Host a Cleaner"[^>]*>\s*<span[^>]*>Host a Cleaner<\/span>/s);
+});
+
+test('landing header and hero use the new logo and emphasize only the tool description in both languages', () => {
+    const brand = html.match(/<a class="landing-brand"[^>]*>[\s\S]*?<\/a>/)[0];
+    assert.match(brand, /<img[^>]*src="images\/logo-header\.png"[^>]*alt="Host a Cleaner"/);
+    assert.doesNotMatch(brand, /<span/);
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'images', 'logo-header.png')));
+    assert.ok(sw.includes("'./images/logo-header.png'"));
+
+    const pt = 'A gestão que o hóspede não vê. Não é um sistema de reservas nem de comunicação com hóspedes, <strong class="landing-hero-highlight">é a ferramenta simples para coordenar equipas de limpeza, horas e finanças entre check-outs e check-ins</strong>';
+    const en = 'The work guests never see. It’s not a booking or guest messaging system, <strong class="landing-hero-highlight">it’s the simple tool for coordinating cleaning teams, hours, and finances between check-outs and check-ins</strong>';
+    assert.ok(html.includes(`<h1 data-i18n="landing_hero_title">${pt}</h1>`));
+    for (const translation of [pt, en]) {
+        assert.ok(app.includes(`landing_hero_title: ${JSON.stringify(translation)}`));
+        assert.doesNotMatch(translation, /—/);
+    }
+});
+
+test('brand palette gives primary actions and active navigation AA contrast', () => {
+    const paletteScript = html.match(/function applyBrandPalette\(\) \{[\s\S]*?\n        \}/)[0];
+    const context = { tailwind: {} };
+    vm.runInNewContext(`${paletteScript}; applyBrandPalette();`, context);
+    const { teal, emerald } = context.tailwind.config.theme.extend.colors;
+    const luminance = hex => {
+        const channels = hex.slice(1).match(/../g).map(channel => {
+            const value = parseInt(channel, 16) / 255;
+            return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        });
+        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+    };
+    const contrast = (foreground, background) => {
+        const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+        return (values[0] + 0.05) / (values[1] + 0.05);
+    };
+    assert.equal(teal[600], '#3e7e14');
+    assert.equal(teal[700], '#2e5e10');
+    assert.equal(emerald[600], teal[600]);
+    assert.ok(contrast('#ffffff', teal[600]) >= 4.5);
+    assert.ok(contrast('#ffffff', teal[700]) >= 4.5);
+    assert.ok(contrast('#2e4a18', '#ebf3e6') >= 4.5);
+    assert.ok(contrast('#1f2a22', '#f6f8f5') >= 4.5);
+});
+
+test('service worker installs with existing app shell files and page icons', async () => {
+    const root = path.join(__dirname, '..');
+    let install;
+    let installation;
+    let skippedWaiting = false;
+    const cachedAssets = new Set();
+    const cache = {
+        addAll: async assets => {
+            for (const asset of assets) {
+                assert.ok(fs.existsSync(path.join(root, asset)), `Missing cached asset: ${asset}`);
+                cachedAssets.add(asset);
+            }
+        },
+        put: async () => {}
+    };
+    const context = {
+        self: {
+            addEventListener: (type, handler) => { if (type === 'install') install = handler; },
+            skipWaiting: () => { skippedWaiting = true; }
+        },
+        caches: { open: async () => cache },
+        fetch: async () => ({}),
+        console
+    };
+    vm.runInNewContext(sw, context);
+    install({ waitUntil: promise => { installation = promise; } });
+    await installation;
+    assert.equal(skippedWaiting, true);
+
+    const successHtml = fs.readFileSync(path.join(root, 'status-success.html'), 'utf8');
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+    assert.deepEqual(manifest.icons.map(icon => icon.sizes).sort(), ['192x192', '512x512']);
+    for (const icon of manifest.icons) {
+        assert.ok(cachedAssets.has(`./${icon.src}`), `Icon not cached: ${icon.src}`);
+        const image = fs.readFileSync(path.join(root, icon.src));
+        assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+        assert.equal(`${image.readUInt32BE(16)}x${image.readUInt32BE(20)}`, icon.sizes);
+    }
+    const references = [html, successHtml].flatMap(page =>
+        [...page.matchAll(/(?:src|href)="(images\/[^"]+)"/g)].map(match => match[1])
+    );
+    references.push(...manifest.icons.map(icon => icon.src));
+    for (const reference of references) {
+        assert.ok(fs.existsSync(path.join(root, reference)), `Missing image: ${reference}`);
+    }
 });
 
 test('cancellation note appears in both pricing sections with PT and EN translations', () => {
