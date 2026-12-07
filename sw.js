@@ -1,11 +1,11 @@
-const CACHE_NAME = 'host-a-cleaner-v41';
+const CACHE_NAME = 'host-a-cleaner-v45';
 const APP_SHELL = [
     './index.html',
     './status-success.html',
     './styles.css',
     './manifest.json',
-    './images/icon-192.png',
-    './images/icon-512.png',
+    './images/logo-header192.png',
+    './images/logo-header.png',
     './js/equipas.js',
     './js/supabase-config.js',
     './js/status-success.js',
