@@ -210,6 +210,15 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                 history_resolved: "Resolvido",
                 history_urgent: "Urgente",
                 history_pending_alert: "Existem registos pendentes",
+                history_delete_note: "Eliminar nota",
+                history_delete_note_confirm: "Eliminar esta nota? Os registos de limpeza não serão alterados.",
+                history_delete_note_success: "Nota eliminada.",
+                history_delete_note_error: "Não foi possível eliminar a nota",
+                history_delete_note_offline: "Ligue-se à internet para eliminar esta nota.",
+                history_delete_note_pending: "Não foi possível sincronizar a nota pendente. Tente novamente.",
+                history_delete_note_invalid_photo: "O caminho da fotografia da nota é inválido.",
+                history_delete_note_photos_removed: "Algumas fotografias podem ter sido removidas. Tente eliminar a nota novamente",
+                history_delete_note_refresh_error: "A nota foi eliminada, mas não foi possível atualizar todas as vistas",
                 history_normal: "Normal",
                 history_low: "Baixa",
                 nav_settings: "Gestão",
@@ -646,6 +655,15 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                 history_resolved: "Resolved",
                 history_urgent: "Urgent",
                 history_pending_alert: "There are pending records",
+                history_delete_note: "Delete note",
+                history_delete_note_confirm: "Delete this note? Cleaning records will not be changed.",
+                history_delete_note_success: "Note deleted.",
+                history_delete_note_error: "Could not delete the note",
+                history_delete_note_offline: "Connect to the internet to delete this note.",
+                history_delete_note_pending: "Could not sync the pending note. Please try again.",
+                history_delete_note_invalid_photo: "The note's photo path is invalid.",
+                history_delete_note_photos_removed: "Some photos may have been removed. Please try deleting the note again",
+                history_delete_note_refresh_error: "The note was deleted, but some views could not be refreshed",
                 history_normal: "Normal",
                 history_low: "Low",
                 nav_settings: "Management",
@@ -3633,7 +3651,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                     for (let offset = 0; ; offset += pageSize) {
                         let query = supabaseClient
                             .from('property_incidents')
-                            .select('id, property_id, type, priority, description, photos, photo_url, created_at, status, properties!property_incidents_property_id_fkey!inner(name, user_id)')
+                            .select('id, property_id, created_by, type, priority, description, photos, photo_url, created_at, status, properties!property_incidents_property_id_fkey!inner(name, user_id)')
                             .eq('properties.user_id', getTenantOwnerId())
                             .order('created_at', { ascending: sortFilter.value !== 'asc' })
                             .range(offset, offset + pageSize - 1);
@@ -3673,6 +3691,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                         return {
                             id: item.incidentId,
                             property_id: item.propertyId,
+                            created_by: item.userId,
                             type: item.incidentType,
                             priority: item.priority || (item.isPriority ? 'urgent' : 'normal'),
                             description: item.description,
@@ -3744,11 +3763,15 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                                 <p class="whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-700">${escapePropertyHTML(incident.description)}</p>
                                 ${incident.queued || incident.status === 'resolved' ? `<p class="text-[10px] text-slate-500">${incident.queued ? `<span class="rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-800">${i18n[currentLang].history_pending_sync}</span>` : `<span class="rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">${i18n[currentLang].history_resolved}</span>`}</p>` : ''}
                                 ${userRole === 'admin' && !incident.queued && incident.status === 'pending' ? `<button type="button" onclick="runButtonAction(this, () => resolvePropertyIncident('${escapePropertyHTML(incident.id)}'))" class="min-h-10 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700">${i18n[currentLang].incident_resolve}</button>` : ''}
+                                ${incident.type === 'note' && (userRole === 'admin' || incident.created_by === currentUser?.id) ? `<button type="button" data-history-delete-note="${escapePropertyHTML(incident.id)}" class="min-h-10 rounded-xl border border-rose-200 px-3 text-xs font-bold text-rose-700 hover:bg-rose-50">${i18n[currentLang].history_delete_note}</button>` : ''}
                                 ${photos.length ? `<div class="grid grid-cols-3 gap-2 sm:grid-cols-4">${photos.map(photoUrl => `<a href="${escapePropertyHTML(photoUrl)}" target="_blank" rel="noopener noreferrer" class="block aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-50"><img src="${escapePropertyHTML(photoUrl)}" alt="" loading="lazy" class="h-full w-full object-cover transition hover:scale-105"></a>`).join('')}</div>` : ''}
                             </div>
                         </article>
                     `;
                 }).join('');
+                list.querySelectorAll('[data-history-delete-note]').forEach(button => {
+                    button.addEventListener('click', () => void runButtonAction(button, () => deleteHistoryNote(button.dataset.historyDeleteNote)));
+                });
             } catch (error) {
                 if (requestId !== globalIncidentHistoryRequestId) return;
                 console.error('Erro ao carregar histórico global de incidentes:', error);
@@ -3758,6 +3781,92 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                         <button type="button" onclick="runButtonAction(this, () => refreshGlobalIncidentHistory())" class="mt-2 text-xs font-bold text-rose-700 underline">${i18n[currentLang].history_refresh}</button>
                     </div>
                 `;
+            }
+        }
+
+        function getNotePhotoStorageTarget(value) {
+            if (typeof value !== 'string' || !value) throw new Error(i18n[currentLang].history_delete_note_invalid_photo);
+            if (!/^[a-z][a-z0-9+.-]*:|^\/\//i.test(value)) {
+                return { bucket: 'property-incidents', path: value };
+            }
+            const url = new URL(value, window.location.href);
+            if (url.origin !== new URL(SUPABASE_URL).origin) return null;
+            for (const bucket of ['property-incidents', 'cleaning-photos']) {
+                const prefix = `/storage/v1/object/public/${bucket}/`;
+                if (url.pathname.startsWith(prefix)) {
+                    return { bucket, path: decodeURIComponent(url.pathname.slice(prefix.length)) };
+                }
+            }
+            throw new Error(i18n[currentLang].history_delete_note_invalid_photo);
+        }
+
+        async function deleteHistoryNote(noteId) {
+            if (!currentUser || !noteId) {
+                showToast(i18n[currentLang].history_delete_note_error, 'error');
+                return;
+            }
+            if (!window.confirm(i18n[currentLang].history_delete_note_confirm)) return;
+            if (!navigator.onLine) {
+                showToast(i18n[currentLang].history_delete_note_offline, 'error');
+                return;
+            }
+            const userId = currentUser.id;
+            let photoRemovalAttempted = false;
+            try {
+                const isPendingNote = item => item.type === 'incident'
+                    && item.userId === userId && String(item.incidentId) === String(noteId);
+                let pending = await listPendingOfflineItems();
+                if (pending.some(isPendingNote)) {
+                    await syncPendingData();
+                    pending = await listPendingOfflineItems();
+                    if (pending.some(isPendingNote)) throw new Error(i18n[currentLang].history_delete_note_pending);
+                }
+                if (currentUser?.id !== userId) throw new Error(i18n[currentLang].history_delete_note_error);
+                const { data: note, error: lookupError } = await supabaseClient.from('property_incidents')
+                    .select('id, property_id, created_by, photos, photo_url, properties!property_incidents_property_id_fkey!inner(user_id)')
+                    .eq('id', noteId).eq('type', 'note').eq('properties.user_id', getTenantOwnerId()).maybeSingle();
+                if (lookupError) throw lookupError;
+                if (!note || (userRole !== 'admin' && note.created_by !== userId)) {
+                    throw new Error(i18n[currentLang].history_delete_note_error);
+                }
+                const photos = [...new Set([...(note.photos || []), note.photo_url].filter(Boolean))];
+                const targets = photos.map(getNotePhotoStorageTarget).filter(Boolean);
+                for (const target of targets) {
+                    const parts = target.path.split('/');
+                    if (parts.length !== 4 || ![getTenantOwnerId(), note.created_by].includes(parts[0])
+                        || parts[1] !== String(note.property_id) || parts[2] !== String(note.id) || !parts[3]) {
+                        throw new Error(i18n[currentLang].history_delete_note_invalid_photo);
+                    }
+                }
+                for (const bucket of ['property-incidents', 'cleaning-photos']) {
+                    const paths = [...new Set(targets.filter(target => target.bucket === bucket).map(target => target.path))];
+                    if (!paths.length) continue;
+                    photoRemovalAttempted = true;
+                    const { error } = await supabaseClient.storage.from(bucket).remove(paths);
+                    if (error) throw error;
+                }
+                if (currentUser?.id !== userId) throw new Error(i18n[currentLang].history_delete_note_error);
+                const { data: deleted, error } = await supabaseClient.from('property_incidents').delete()
+                    .eq('id', noteId).eq('property_id', note.property_id).eq('type', 'note').select('id');
+                if (error) throw error;
+                if (!deleted || deleted.length !== 1) throw new Error(i18n[currentLang].history_delete_note_error);
+            } catch (error) {
+                console.error('Erro ao eliminar nota:', error);
+                const message = photoRemovalAttempted ? i18n[currentLang].history_delete_note_photos_removed : i18n[currentLang].history_delete_note_error;
+                showToast(`${message}: ${error.message}`, 'error');
+                return;
+            }
+            showToast(i18n[currentLang].history_delete_note_success);
+            try {
+                await loadGlobalIncidentHistory();
+                await refreshUrgentIncidentBadge();
+                if (userRole === 'admin') await carregarAlertasIncidentes();
+                for (const details of document.querySelectorAll('.property-incident-history[open]')) {
+                    await loadPropertyIncidentHistory(details);
+                }
+            } catch (error) {
+                console.error('Erro ao atualizar vistas após eliminar nota:', error);
+                showToast(`${i18n[currentLang].history_delete_note_refresh_error}: ${error.message}`, 'error');
             }
         }
 
